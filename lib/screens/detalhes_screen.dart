@@ -8,8 +8,15 @@ import '../providers/chamado_provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/app_colors.dart';
 
-class DetalhesScreen extends StatelessWidget {
+class DetalhesScreen extends StatefulWidget {
   const DetalhesScreen({super.key});
+
+  @override
+  State<DetalhesScreen> createState() => _DetalhesScreenState();
+}
+
+class _DetalhesScreenState extends State<DetalhesScreen> {
+  late Prioridade _selectedPrioridade;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +24,8 @@ class DetalhesScreen extends StatelessWidget {
     final user = Provider.of<AuthProvider>(context).user;
     final isAgente = user?.role == UserRole.agente;
     final canEdit = chamado.status != Status.concluido && isAgente;
+
+    _selectedPrioridade = chamado.prioridade;
 
     return Scaffold(
       appBar: AppBar(
@@ -43,7 +52,7 @@ class DetalhesScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Aberto em: ${DateFormat('dd/MM/yyyy HH:mm').format(chamado.dataAbertura)}',
+              'Aberto em: ${DateFormat('dd/MM/yyyy HH:mm', 'pt_BR').format(chamado.dataAbertura)}',
               style: const TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 4),
@@ -95,7 +104,29 @@ class DetalhesScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              )
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<Prioridade>(
+                      value: _selectedPrioridade,
+                      decoration: const InputDecoration(labelText: 'Prioridade', border: OutlineInputBorder()),
+                      items: Prioridade.values.map((p) => DropdownMenuItem(
+                        value: p,
+                        child: Text(p.name.toUpperCase()),
+                      )).toList(),
+                      onChanged: (v) => setState(() => _selectedPrioridade = v!),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    onPressed: () => _salvarPrioridade(context, chamado),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                    child: const Text('SALVAR'),
+                  )
+                ],
+              ),
             ] else if (chamado.status == Status.concluido)
               const Center(
                 child: Padding(
@@ -127,6 +158,16 @@ class DetalhesScreen extends StatelessWidget {
   void _updateStatus(BuildContext context, Chamado chamado, Status novo) async {
     await Provider.of<ChamadoProvider>(context, listen: false).updateStatus(chamado, novo);
     if (context.mounted) Navigator.pop(context);
+  }
+
+  void _salvarPrioridade(BuildContext context, Chamado chamado) async {
+    await Provider.of<ChamadoProvider>(context, listen: false).updatePrioridade(chamado, _selectedPrioridade);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Prioridade atualizada'), backgroundColor: Colors.green),
+      );
+      Navigator.pop(context);
+    }
   }
 }
 

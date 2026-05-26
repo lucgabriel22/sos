@@ -109,6 +109,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   child: Text(p.name.toUpperCase()),
                 )).toList(),
                 onChanged: (v) => setState(() => _prioridade = v!),
+                validator: (v) => v == null ? 'Obrigatório' : null,
               ),
               const SizedBox(height: 32),
               ElevatedButton(

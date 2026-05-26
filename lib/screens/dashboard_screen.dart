@@ -106,7 +106,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
                 Text(
-                  DateFormat('EEEE, d MMMM').format(DateTime.now()),
+                  '${DateFormat('EEEE, d MMMM', 'pt_BR').format(DateTime.now())} • ${DateFormat('HH:mm').format(DateTime.now())}',
                   style: GoogleFonts.poppins(fontSize: 10, color: Colors.white70),
                 ),
               ],

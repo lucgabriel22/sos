@@ -64,6 +64,12 @@ class ChamadoProvider extends ChangeNotifier {
     await loadChamados();
   }
 
+  Future<void> updatePrioridade(Chamado chamado, Prioridade novaPrioridade) async {
+    final updated = chamado.copyWith(prioridade: novaPrioridade);
+    await _repository.update(updated);
+    await loadChamados();
+  }
+
   void setSearchQuery(String query) {
     _searchQuery = query;
     notifyListeners();

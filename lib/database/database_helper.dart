@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -16,12 +19,33 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDatabase() async {
-    String path = join(await getDatabasesPath(), 'cidade_ativa.db');
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _onCreate,
-    );
+    try {
+      String path;
+
+      if (!kIsWeb && Platform.isWindows) {
+        final documentsDirectory = await getApplicationDocumentsDirectory();
+        final dbFolder = Directory(join(documentsDirectory.path, 'CidadeAtivaApp'));
+        if (!await dbFolder.exists()) {
+          await dbFolder.create(recursive: true);
+        }
+        path = join(dbFolder.path, 'cidade_ativa.db');
+      } else {
+        final databasesPath = await getDatabasesPath();
+        path = join(databasesPath, 'cidade_ativa.db');
+      }
+
+      return await openDatabase(
+        path,
+        version: 1,
+        onCreate: _onCreate,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+      );
+    } catch (e) {
+      debugPrint("ERRO AO ABRIR BANCO: $e");
+      rethrow;
+    }
   }
 
   Future _onCreate(Database db, int version) async {
@@ -49,7 +73,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Seed default users
     await db.insert('usuarios', {
       'cpf': '123',
       'senha': '123',

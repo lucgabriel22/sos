@@ -71,7 +71,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           _buildChamadosList(chamadosProvider),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
+          const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
         ],
       ),
       floatingActionButton: user?.role == UserRole.user
@@ -86,37 +86,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildAppBar(Usuario? user) {
+    // Lógica segura para pegar o primeiro nome
+    String displayName = 'Usuário';
+    if (user != null && user.nome.isNotEmpty) {
+      displayName = user.nome.split(' ').first;
+    }
+
     return SliverAppBar(
-      expandedHeight: 120.0,
+      expandedHeight: 140.0,
       floating: false,
       pinned: true,
       backgroundColor: AppColors.primary,
       elevation: 0,
       flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        centerTitle: false,
+        titlePadding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Olá, ${user?.nome.split(' ').first ?? 'Usuário'}',
-                  style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
-                Text(
-                  '${DateFormat('EEEE, d MMMM', 'pt_BR').format(DateTime.now())} • ${DateFormat('HH:mm').format(DateTime.now())}',
-                  style: GoogleFonts.poppins(fontSize: 10, color: Colors.white70),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Olá, $displayName',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    DateFormat('EEEE, d MMMM', 'pt_BR').format(DateTime.now()),
+                    style: GoogleFonts.poppins(fontSize: 9, color: Colors.white70),
+                  ),
+                ],
+              ),
             ),
-            IconButton(
-              icon: const Icon(Icons.logout, color: Colors.white, size: 20),
-              onPressed: () {
+            GestureDetector(
+              onTap: () {
                 Provider.of<AuthProvider>(context, listen: false).logout();
                 Navigator.pushReplacementNamed(context, '/login');
               },
+              child: const Icon(Icons.logout, color: Colors.white, size: 18),
             )
           ],
         ),
@@ -127,20 +142,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildCriticalAlert() {
     return Container(
       padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: AppColors.critical,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: Colors.white)
+          const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20)
               .animate(onPlay: (c) => c.repeat())
               .shake(),
           const SizedBox(width: 12),
           const Expanded(
             child: Text(
-              'ALERTA: Mais de 5 chamados críticos ativos! Equipe de prontidão necessária.',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+              'ALERTA CRÍTICO: Equipe em prontidão!',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
             ),
           ),
         ],
@@ -153,9 +169,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 1.5,
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+      childAspectRatio: 1.25,
       children: [
         StatCard(
           label: 'Abertos',
@@ -189,8 +205,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return TextField(
       onChanged: (v) => provider.setSearchQuery(v),
       decoration: InputDecoration(
-        hintText: 'Buscar por título ou descrição...',
-        prefixIcon: const Icon(Icons.search),
+        hintText: 'Buscar chamados...',
+        prefixIcon: const Icon(Icons.search, size: 20),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
@@ -212,9 +229,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.inbox, size: 64, color: Colors.grey),
+              const Icon(Icons.inbox, size: 48, color: Colors.grey),
               const SizedBox(height: 16),
-              Text('Nenhum chamado encontrado', style: GoogleFonts.poppins(color: Colors.grey)),
+              Text('Nenhum chamado encontrado', style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
             ],
           ),
         ),
